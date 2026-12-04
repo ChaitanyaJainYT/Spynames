@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CODENAMES // Tactical Table Companion</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Special Elite (Typewriter) & Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Tactical Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        typewriter: ['Special Elite', 'cursive'],
+                    },
+                    colors: {
+                        dossier: '#f4efe6',
+                        dossierDark: '#e5dec9',
+                        desk: '#1a1c20',
+                        deskLight: '#25282e',
+                        agentRed: '#d93829',
+                        agentRedDark: '#9e2216',
+                        agentBlue: '#2563eb',
+                        agentBlueDark: '#1d4ed8',
+                        bystander: '#d6c7a9',
+                        bystanderDark: '#b8a582',
+                        assassin: '#18181b',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Tactical Styling & Animations */
+        body {
+            background-color: #141619;
+            background-image: 
+                radial-gradient(circle at 50% 0%, #23272e 0%, #141619 75%),
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.015) 2px, rgba(255,255,255,0.015) 4px);
+            color: #f3f4f6;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Dossier Card Texture */
+        .dossier-card {
+            background-color: #f4efe6;
+            background-image: radial-gradient(#d8cfbe 0.75px, transparent 0.75px);
+            background-size: 12px 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.24), inset 0 0 0 1px rgba(255,255,255,0.6);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+
+        .dossier-card:active {
+            transform: scale(0.96);
+        }
+
+        /* Stamp Animation when Revealed */
+        @keyframes stampSlam {
+            0% {
+                opacity: 0;
+                transform: scale(2.2) rotate(-12deg);
+            }
+            60% {
+                opacity: 1;
+                transform: scale(0.95) rotate(-4deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(-3deg);
+            }
+        }
+
+        .animate-stamp {
+            animation: stampSlam 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Subtle CRT Scanline effect for Spymaster Keycard */
+        .keycard-bezel {
+            background: linear-gradient(145deg, #272b33, #1b1e24);
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #141619;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 3px;
+        }
+
+        /* Landscape Mobile / Tablet Adaptations */
+        @media (orientation: landscape) and (max-height: 600px) {
+            header .max-w-7xl {
+                padding-top: 0.25rem;
+                padding-bottom: 0.25rem;
+            }
+            main {
+                padding: 0.35rem 0.5rem !important;
+                max-width: 100% !important;
+            }
+            #view-board {
+                gap: 0.35rem !important;
+            }
+            #view-board > div:first-child {
+                padding: 0.35rem 0.75rem !important;
+            }
+            /* Fit 5x5 word grid cleanly within short landscape viewports */
+            #word-grid {
+                aspect-ratio: auto !important;
+                height: calc(100dvh - 5.6rem) !important;
+                max-height: none !important;
+                gap: 0.35rem !important;
+            }
+            /* Strip decorative elements on cards in landscape to maximize readable word area */
+            #word-grid .dossier-card {
+                padding: 0.2rem !important;
+                justify-content: center !important;
+            }
+            #word-grid .card-meta-header,
+            #word-grid .card-meta-footer {
+                display: none !important;
+            }
+            #word-grid .card-word-box {
+                height: 100%;
+                padding: 0.15rem 0.25rem !important;
+            }
+            #word-grid .card-word-text {
+                font-size: clamp(0.75rem, 2vw, 1.15rem) !important;
+                line-height: 1.05 !important;
+                word-break: normal !important;
+                overflow-wrap: anywhere;
+            }
+            /* Side-by-side layout for Spymaster Keycard in landscape */
+            #view-spymaster {
+                max-width: 44rem !important;
+            }
+            .keycard-bezel {
+                display: grid !important;
+                grid-template-columns: 1fr auto;
+                grid-template-rows: auto auto auto 1fr;
+                column-gap: 1.25rem;
+                align-items: center;
+                padding: 0.75rem 1rem !important;
+            }
+            .keycard-grid-wrapper {
+                grid-column: 2;
+                grid-row: 1 / span 4;
+                height: calc(100dvh - 5.5rem);
+                aspect-ratio: 1 / 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            #keycard-grid {
+                height: 100%;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation / Status Header -->
+    <header class="w-full border-b border-gray-800/80 bg-[#181a1f]/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand / Home Button -->
+            <button onclick="showView('lobby')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <div class="w-9 h-9 rounded-lg bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-500 group-hover:bg-red-600 group-hover:text-white transition-colors">
+                    <i class="fa-solid fa-user-secret text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-typewriter text-lg sm:text-xl tracking-wider text-gray-100 font-bold">CODENAMES</span>
+                        <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">Tabletop Sync</span>
+                    </div>
+                    <p class="text-[11px] text-gray-400 hidden sm:block">Multi-Device Physical Companion</p>
+                </div>
+            </button>
+
+            <!-- Active Room Indicator (Hidden in Lobby) -->
+            <div id="header-room-controls" class="hidden flex items-center gap-2 sm:gap-3">
+                <!-- Sync Status Pill -->
+                <div id="sync-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 text-xs font-mono" title="Connection Mode">
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="sync-text">CLOUD SYNC</span>
+                </div>
+
+                <!-- Room Code Display & Copy -->
+                <button onclick="copyRoomCode()" title="Click to copy Room Code" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 font-mono text-xs sm:text-sm transition-colors">
+                    <span class="text-gray-400 text-xs">CODE:</span>
+                    <span id="header-room-code" class="font-bold tracking-widest text-amber-400">----</span>
+                    <i class="fa-regular fa-copy text-gray-400 text-xs"></i>
+                </button>
+
+                <!-- Switch Role / Leave -->
+                <button onclick="showView('lobby')" class="p-2 rounded-lg bg-gray-800/80 hover:bg-gray-700 border border-gray-700 text-gray-300 text-xs sm:text-sm transition-colors" title="Switch Device Role or Room">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span class="hidden md:inline ml-1">Switch Role</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow flex flex-col items-center justify-center p-3 sm:p-6 w-full max-w-7xl mx-auto">
+
+        <!-- ========================================== -->
+        <!-- VIEW 1: MISSION LOBBY (DEVICE ROLE SELECT) -->
+        <!-- ========================================== -->
+        <section id="view-lobby" class="w-full max-w-3xl my-auto">
+            <div class="bg-[#1e2127] border border-gray-800 rounded-2xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+                <!-- Decorative Top Secret Watermark -->
+                <div class="absolute -right-8 -top-6 text-gray-800/25 font-typewriter text-7xl sm:text-8xl font-bold rotate-12 pointer-events-none select-none">
+                    TOP SECRET
+                </div>
+
+                <div class="relative z-10">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-800/90 border border-gray-700 text-xs font-mono text-amber-400 mb-4">
+                        <i class="fa-solid fa-satellite-dish"></i>
+                        <span>LOCAL MULTI-DEVICE SETUP</span>
+                    </div>
+
+                    <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mb-2">
+                        Deploy Your Table Devices
+                    </h1>
+                    <p class="text-gray-400 text-sm sm:text-base mb-8 max-w-xl">
+                        Place one tablet or laptop in the center of the table as the <strong class="text-gray-200">Main Word Board</strong>. Both Spymasters open the <strong class="text-gray-200">Keycard</strong> on their phones using the same Room Code.
+                    </p>
+
+                    <!-- Step 1: Create New Mission (Main Board) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                        <!-- Card A: Host Main Board -->
+                        <div class="bg-[#252932] border border-gray-700/80 hover:border-amber-500/50 rounded-xl p-5 flex flex-col justify-between transition-all group">
+                            <div>
+                                <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 group-hover:scale-105 transition-transform">
+                                    <i class="fa-solid fa-table-cells text-xl"></i>
+                                </div>
+                                <h2 class="text-lg font-bold text-white mb-1">1. Main Table Board</h2>
+                                <p class="text-xs sm:text-sm text-gray-400 mb-5 leading-relaxed">
+                                    Displays the 25 codename word cards in the center of the table. Tap cards to reveal their identity when operatives touch them.
+                                </p>
+                            </div>
+                            <button onclick="createNewMission()" class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-sm shadow-lg shadow-amber-500/10 flex items-center justify-center gap-2 transition-all active:scale-98">
+                                <i class="fa-solid fa-plus-circle"></i>
+                                <span>Start New Table Board</span>
+                            </button>
+                        </div>
+
+                        <!-- Card B: Join as Spymaster (or Rejoin Board) -->
+                        <div class="bg-[#252932] border border-gray-700/80 hover:border-blue-500/50 rounded-xl p-5 flex flex-col justify-between transition-all">
+                            <div>
+                                <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-4">
+                                    <i class="fa-solid fa-key text-xl"></i>
+                                </div>
+                                <h2 class="text-lg font-bold text-white mb-1">2. Spymaster Keycard</h2>
+                                <p class="text-xs sm:text-sm text-gray-400 mb-4 leading-relaxed">
+                                    For the two Spymasters' phones. Enter the 4-letter Room Code shown on the Main Table Board to view the secret color grid.
+                                </p>
+                            </div>
+
+                            <div class="space-y-3">
+                                <div>
+                                    <label for="join-code-input" class="sr-only">4-Letter Room Code</label>
+                                    <input 
+                                        type="text" 
+                                        id="join-code-input" 
+                                        maxlength="4" 
+                                        placeholder="ENTER CODE (e.g. X7K9)" 
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#181a1f] border border-gray-700 focus:border-blue-500 focus:outline-none text-center font-mono text-lg font-bold tracking-[0.25em] text-white uppercase placeholder:text-gray-600 placeholder:tracking-normal placeholder:text-xs"
+                                        oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')"
+                                    >
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button onclick="joinExistingMission('spymaster')" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all active:scale-98">
+                                        <i class="fa-solid fa-eye"></i>
+                                        <span>Keycard</span>
+                                    </button>
+                                    <button onclick="joinExistingMission('board')" class="py-2.5 px-3 rounded-xl bg-gray-700 hover:bg-gray-600 text-gray-200 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all active:scale-98">
+                                        <i class="fa-solid fa-tv"></i>
+                                        <span>Board</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- How it works footer note -->
+                    <div class="bg-[#181a1f] border border-gray-800/90 rounded-xl p-4 flex items-start gap-3 text-xs text-gray-400">
+                        <i class="fa-solid fa-circle-info text-amber-400 mt-0.5 text-sm"></i>
+                        <p>
+                            <strong class="text-gray-300">Guaranteed Board Match:</strong> Every 4-character Room Code mathematically generates the exact same 25-word board and color keycard across all devices—even completely offline!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 2: MAIN TABLE BOARD (25 WORD CARDS)   -->
+        <!-- ========================================== -->
+        <section id="view-board" class="hidden w-full flex-col gap-2 sm:gap-4">
+            <!-- Top Tactical Status Bar -->
+            <div class="w-full bg-[#1e2127] border border-gray-800 rounded-2xl p-2 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3 shadow-lg">
+                <!-- Left: Agents Remaining Counters -->
+                <div class="flex items-center gap-2 sm:gap-5">
+                    <!-- Red Team Counter -->
+                    <div class="flex items-center gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-red-950/50 border border-red-500/30">
+                        <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-agentRed shadow-[0_0_8px_#d93829]"></span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-red-300 hidden sm:inline">Red Agents</span>
+                        <span id="board-red-count" class="font-mono text-base sm:text-xl font-extrabold text-white">9</span>
+                    </div>
+
+                    <!-- Blue Team Counter -->
+                    <div class="flex items-center gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-blue-950/50 border border-blue-500/30">
+                        <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-agentBlue shadow-[0_0_8px_#2563eb]"></span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-blue-300 hidden sm:inline">Blue Agents</span>
+                        <span id="board-blue-count" class="font-mono text-base sm:text-xl font-extrabold text-white">8</span>
+                    </div>
+
+                    <!-- Starting Team Badge -->
+                    <div id="board-starter-badge" class="flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-gray-800/80 border border-gray-700 text-[11px] sm:text-xs font-mono text-gray-300">
+                        <i class="fa-solid fa-flag text-amber-400"></i>
+                        <span>STARTS: <strong id="board-starter-text" class="text-red-400">RED</strong></span>
+                    </div>
+                </div>
+
+                <!-- Right: Board Controls -->
+                <div class="flex items-center gap-2">
+                    <button onclick="promptNewDeal()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow transition-all active:scale-95">
+                        <i class="fa-solid fa-shuffle"></i>
+                        <span>New Deal</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5x5 WORD CARD GRID -->
+            <div id="word-grid" class="grid grid-cols-5 grid-rows-5 gap-1.5 sm:gap-3 md:gap-4 w-full aspect-[5/4] sm:aspect-[16/10] max-h-[76vh]">
+                <!-- 25 Cards injected by JS -->
+            </div>
+
+            <!-- Bottom Hint -->
+            <div class="text-center text-[11px] sm:text-xs text-gray-500 font-mono landscape:hidden sm:landscape:block">
+                Tap any card to reveal its secret agent identity • Tap an already revealed card to undo
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 3: SPYMASTER KEYCARD (COLOR GRID)     -->
+        <!-- ========================================== -->
+        <section id="view-spymaster" class="hidden w-full max-w-md flex-col items-center gap-3 sm:gap-4 my-auto">
+            <!-- Keycard Physical Device Frame -->
+            <div class="w-full keycard-bezel border border-gray-700/80 rounded-3xl p-4 sm:p-6 relative">
+                <!-- Top Hardware Rivets & Starting Team Indicator Lights -->
+                <div class="flex items-center justify-between mb-3 sm:mb-4 pb-2 sm:pb-3 border-b border-gray-800">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-gray-600"></span>
+                        <span class="font-mono text-xs uppercase tracking-widest text-gray-400">SPYMASTER KEY</span>
+                    </div>
+
+                    <!-- Starting Team Signal Lights -->
+                    <div id="spymaster-starter-pill" class="px-2.5 py-1 rounded-full font-mono text-[11px] sm:text-xs font-bold tracking-wider uppercase flex items-center gap-1.5 bg-red-500/20 text-red-400 border border-red-500/40">
+                        <span class="w-2 h-2 rounded-full bg-current animate-ping"></span>
+                        <span id="spymaster-starter-text">RED STARTS (9)</span>
+                    </div>
+                </div>
+
+                <!-- Remaining Counts Strip -->
+                <div class="grid grid-cols-2 gap-2.5 sm:gap-3 mb-3 sm:mb-4">
+                    <div class="bg-red-950/40 border border-red-500/30 rounded-xl px-3 py-1.5 sm:py-2 flex items-center justify-between">
+                        <span class="text-xs font-bold text-red-300 uppercase">Red Left</span>
+                        <span id="spy-red-count" class="font-mono text-base sm:text-lg font-extrabold text-red-400">9</span>
+                    </div>
+                    <div class="bg-blue-950/40 border border-blue-500/30 rounded-xl px-3 py-1.5 sm:py-2 flex items-center justify-between">
+                        <span class="text-xs font-bold text-blue-300 uppercase">Blue Left</span>
+                        <span id="spy-blue-count" class="font-mono text-base sm:text-lg font-extrabold text-blue-400">8</span>
+                    </div>
+                </div>
+
+                <!-- 5x5 Color Keycard Matrix -->
+                <div class="keycard-grid-wrapper bg-[#121417] p-2 sm:p-3 rounded-2xl border border-gray-800 shadow-inner">
+                    <div id="keycard-grid" class="grid grid-cols-5 grid-rows-5 gap-1.5 sm:gap-2 aspect-square w-full">
+                        <!-- 25 Color Tiles injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Keycard Legend & Toggle Words Overlay -->
+                <div class="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-gray-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-gray-400">
+                    <div class="flex items-center gap-2.5 sm:gap-3">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-agentRed inline-block"></span> Red</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-agentBlue inline-block"></span> Blue</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-bystander inline-block"></span> Neutral</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-zinc-950 border border-gray-600 inline-block"></span> Assassin</span>
+                    </div>
+
+                    <button onclick="toggleSpymasterWords()" id="toggle-words-btn" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 transition-colors">
+                        <i class="fa-solid fa-font mr-1"></i><span>Show Words</span>
+                    </button>
+                </div>
+
+                <!-- Inline New Deal button shown inside landscape bezel -->
+                <div class="hidden landscape:flex landscape:mt-2">
+                    <button onclick="promptNewDeal()" class="w-full py-2 px-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 font-semibold text-xs flex items-center justify-center gap-2 transition-all">
+                        <i class="fa-solid fa-shuffle text-amber-400"></i>
+                        <span>Deal New Board</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Spymaster Bottom Actions (Portrait) -->
+            <div class="w-full flex items-center justify-between gap-3 landscape:hidden">
+                <button onclick="promptNewDeal()" class="flex-1 py-3 px-4 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all">
+                    <i class="fa-solid fa-shuffle text-amber-400"></i>
+                    <span>Deal New Board</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Toast Notification Banner (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-max max-w-[90vw]"></div>
+
+    <!-- Custom Confirmation Modal (Replaces confirm) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#1e2127] border border-gray-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <div class="flex items-center gap-3 text-amber-400 mb-3">
+                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                <h3 id="confirm-title" class="text-lg font-bold text-white">Confirm Action</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-gray-300 mb-6 leading-relaxed">
+                Are you sure you want to proceed?
+            </p>
+            <div class="flex items-center justify-end gap-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm font-semibold transition-colors">
+                    Cancel
+                </button>
+                <button id="confirm-yes-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 text-sm font-bold transition-colors">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. CLASSIC CODENAMES WORD BANK (280+ WORDS)
+        // ==========================================
+        const WORD_BANK = [
+            "AFRICA", "AGENT", "AIR", "ALIEN", "ALPS", "AMAZON", "AMBULANCE", "AMERICA", "ANGEL", "ANTARCTICA",
+            "APPLE", "ARM", "ATLANTIS", "AUSTRALIA", "AZTEC", "BACK", "BALL", "BAND", "BANK", "BAR",
+            "BARK", "BAT", "BATTERY", "BEACH", "BEAR", "BEAT", "BED", "BEIJING", "BELL", "BELT",
+            "BERLIN", "BERMUDA", "BERRY", "BILL", "BLOCK", "BOARD", "BOLT", "BOMB", "BOND", "BOOM",
+            "BOOT", "BOTTLE", "BOW", "BOX", "BRIDGE", "BRUSH", "BUCK", "BUFFALO", "BUG", "BUGLE",
+            "BUTTON", "CALF", "CANADA", "CAP", "CAPITAL", "CAR", "CARD", "CARROT", "CASINO", "CAST",
+            "CAT", "CELL", "CENTAUR", "CENTER", "CHAIR", "CHANGE", "CHARGE", "CHECK", "CHEST", "CHICK",
+            "CHINA", "CHOCOLATE", "CHURCH", "CIRCLE", "CLIFF", "CLOAK", "CLUB", "CODE", "COLD", "COMIC",
+            "COMPOUND", "CONCERT", "CONDUCTOR", "CONTRACT", "COOK", "COPPER", "COTTON", "COURT", "COVER", "CRANE",
+            "CRASH", "CRICKET", "CROSS", "CROWN", "CYCLE", "CZECH", "DANCE", "DATE", "DAY", "DEATH",
+            "DECK", "DEGREE", "DIAMOND", "DICE", "DINOSAUR", "DISEASE", "DOCTOR", "DOG", "DRAFT", "DRAGON",
+            "DRESS", "DRILL", "DROP", "DUCK", "DWARF", "EAGLE", "EGYPT", "EMBASSY", "ENGINE", "ENGLAND",
+            "EUROPE", "EYE", "FACE", "FAIR", "FALL", "FAN", "FENCE", "FIELD", "FIGHTER", "FIGURE",
+            "FILE", "FILM", "FIRE", "FISH", "FLUTE", "FLY", "FOOT", "FORCE", "FOREST", "FORK",
+            "FRANCE", "GAME", "GAS", "GENIUS", "GERMANY", "GHOST", "GIANT", "GLASS", "GLOVE", "GOLD",
+            "GRACE", "GRASS", "GREECE", "GREEN", "GROUND", "HAM", "HAND", "HAWK", "HEAD", "HEART",
+            "HELICOPTER", "HIMALAYAS", "HOLE", "HOLLYWOOD", "HONEY", "HOOD", "HOOK", "HORN", "HORSE", "HORSESHOE",
+            "HOSPITAL", "HOTEL", "ICE", "ICE CREAM", "INDIA", "IRON", "IVORY", "JACK", "JAM", "JET",
+            "JUPITER", "KANGAROO", "KETCHUP", "KEY", "KID", "KING", "KIWI", "KNIFE", "KNIGHT", "LAB",
+            "LAP", "LASER", "LAWYER", "LEAD", "LEMON", "LEPRECHAUN", "LIFE", "LIGHT", "LIMOUSINE", "LINE",
+            "LINK", "LION", "LITTER", "LOCH NESS", "LOCK", "LOG", "LONDON", "LUCK", "MAIL", "MAMMOTH",
+            "MAPLE", "MARBLE", "MARCH", "MASS", "MATCH", "MERCURY", "MEXICO", "MICROSCOPE", "MILLIONAIRE", "MINE",
+            "MINT", "MISSILE", "MODEL", "MOLE", "MOON", "MOSCOW", "MOUNT", "MOUSE", "MOUTH", "MUG",
+            "NAIL", "NEEDLE", "NET", "NEW YORK", "NIGHT", "NINJA", "NOTE", "NOVEL", "NURSE", "NUT",
+            "OCTOPUS", "OIL", "OLIVE", "OLYMPUS", "OPERA", "ORANGE", "ORGAN", "PALM", "PAN", "PANTS",
+            "PAPER", "PARACHUTE", "PARK", "PART", "PASS", "PASTE", "PENGUIN", "PHOENIX", "PIANO", "PIE",
+            "PILOT", "PIN", "PIPE", "PIRATE", "PISTOL", "PIT", "PITCH", "PLANE", "PLASTIC", "PLATE",
+            "PLATYPUS", "PLAY", "PLOT", "POINT", "POISON", "POLE", "POLICE", "POOL", "PORT", "POST",
+            "POUND", "PRESS", "PRINCESS", "PUMPKIN", "PUPIL", "PYRAMID", "QUEEN", "RABBIT", "RACKET", "RAY",
+            "REVOLUTION", "RING", "ROBIN", "ROBOT", "ROCK", "ROME", "ROOT", "ROSE", "ROULETTE", "ROUND",
+            "ROW", "RULER", "SATELLITE", "SATURN", "SCALE", "SCHOOL", "SCIENTIST", "SCORPION", "SCREEN", "SCUBA DIVER",
+            "SEAL", "SERVER", "SHADOW", "SHAKESPEARE", "SHARK", "SHIP", "SHOE", "SHOP", "SHOT", "SINK",
+            "SKYSCRAPER", "SLIP", "SLUG", "SMUGGLER", "SNOW", "SNOWMAN", "SOCK", "SOLDIER", "SOUL", "SOUND",
+            "SPACE", "SPELL", "SPIDER", "SPIKE", "SPINE", "SPOT", "SPRING", "SPY", "SQUARE", "STADIUM",
+            "STAFF", "STAR", "STATE", "STICK", "STOCK", "STRAW", "STREAM", "STRIKE", "STRING", "SUB",
+            "SUIT", "SUPERHERO", "SWING", "SWITCH", "TABLE", "TABLET", "TAG", "TAIL", "TAP", "TEACHER",
+            "TELESCOPE", "TEMPLE", "THEATER", "THIEF", "THUMB", "TICK", "TIE", "TIME", "TOKYO", "TOOTH",
+            "TORCH", "TOWER", "TRACK", "TRAIN", "TRIANGLE", "TRIP", "TRUNK", "TUBE", "TURKEY", "UNDERTAKER",
+            "UNICORN", "VACUUM", "VAN", "VET", "WAKE", "WALL", "WAR", "WASHER", "WASHINGTON", "WATCH",
+            "WATER", "WAVE", "WEB", "WELL", "WHALE", "WHIP", "WIND", "WITCH", "WORM", "YARD"
+        ];
+
+        // ==========================================
+        // 2. FIREBASE & DETERMINISTIC SEEDED SYNC
+        // ==========================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'codenames-tabletop';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeRoom = null;
+        let syncMode = 'seed'; // 'cloud' | 'local-tab' | 'seed'
+
+        // BroadcastChannel allows instant sync between tabs on the same device even when opened as a local file
+        const localChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('codenames_tabletop_sync') : null;
+
+        // Application State
+        let state = {
+            roomCode: null,
+            dealNumber: 1,
+            role: 'lobby', // 'lobby' | 'board' | 'spymaster'
+            showWordsOnKeycard: false,
+            gameData: null // { startingTeam, words: [], colors: [], revealed: [], dealNumber, updatedAt }
+        };
+
+        function updateSyncBadge(mode) {
+            syncMode = mode;
+            const badge = document.getElementById('sync-badge');
+            const dot = document.getElementById('sync-dot');
+            const text = document.getElementById('sync-text');
+            if (!badge || !dot || !text) return;
+
+            if (mode === 'cloud') {
+                badge.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 text-xs font-mono";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+                text.textContent = "CLOUD LIVE";
+            } else if (mode === 'local-tab') {
+                badge.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-950/60 border border-blue-500/30 text-blue-400 text-xs font-mono";
+                dot.className = "w-2 h-2 rounded-full bg-blue-400 animate-pulse";
+                text.textContent = "TAB SYNC";
+            } else {
+                badge.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-950/60 border border-amber-500/30 text-amber-400 text-xs font-mono";
+                dot.className = "w-2 h-2 rounded-full bg-amber-400";
+                text.textContent = "CODE MATCH";
+            }
+        }
+
+        // Initialize Firebase Auth before any Firestore calls
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        currentUser = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        currentUser = cred.user;
+                    }
+                    updateSyncBadge('cloud');
+                    return;
+                }
+            } catch (err) {
+                console.warn("Cloud sync unavailable, using deterministic room code + local tab sync:", err);
+            }
+            updateSyncBadge(localChannel ? 'local-tab' : 'seed');
+        }
+
+        // Listen for same-device tab updates via BroadcastChannel
+        if (localChannel) {
+            localChannel.onmessage = (event) => {
+                const msg = event.data;
+                if (!msg || msg.roomCode !== state.roomCode) return;
+
+                if (msg.type === 'STATE_UPDATE' && msg.gameData) {
+                    state.gameData = msg.gameData;
+                    state.dealNumber = msg.gameData.dealNumber || 1;
+                    renderCurrentView();
+                } else if (msg.type === 'REQUEST_STATE' && state.role === 'board' && state.gameData) {
+                    // Main board responds to newly joined spymaster tab with current revealed cards
+                    localChannel.postMessage({
+                        type: 'STATE_UPDATE',
+                        roomCode: state.roomCode,
+                        gameData: state.gameData
+                    });
+                }
+            };
+        }
+
+        // ==========================================
+        // 3. DETERMINISTIC SEEDED BOARD GENERATOR
+        // ==========================================
+        // Converts a string seed (e.g., "1234-1") into a deterministic 32-bit integer hash
+        function hashSeed(str) {
+            let h = 2166136261 >>> 0;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return h >>> 0;
+        }
+
+        // Mulberry32 deterministic PRNG: identical seed ALWAYS produces identical sequence
+        function createSeededRandom(seedStr) {
+            let a = hashSeed(seedStr);
+            return function() {
+                let t = a += 0x6D2B79F5;
+                t = Math.imul(t ^ (t >>> 15), t | 1);
+                t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        // Deterministic Fisher-Yates shuffle using seeded PRNG
+        function seededShuffle(array, rng) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(rng() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function generateRoomCode() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Omitted ambiguous I, O, 0, 1
+            let code = "";
+            for (let i = 0; i < 4; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        // Generates the EXACT same 25 words & color grid for any given roomCode + dealNumber
+        function generateSeededGameData(roomCode, dealNumber = 1) {
+            const cleanCode = (roomCode || "0000").toUpperCase().trim();
+            const rng = createSeededRandom(`CODENAMES_V1_${cleanCode}_DEAL_${dealNumber}`);
+
+            // 1. Pick 25 unique deterministic words
+            const shuffledWords = seededShuffle(WORD_BANK, rng).slice(0, 25);
+
+            // 2. Decide starting team (Red or Blue)
+            const startingTeam = rng() < 0.5 ? 'red' : 'blue';
+            const secondTeam = startingTeam === 'red' ? 'blue' : 'red';
+
+            // 3. Build 25 color assignments: 9 starting, 8 second, 7 bystander, 1 assassin
+            const colorPool = [
+                ...Array(9).fill(startingTeam),
+                ...Array(8).fill(secondTeam),
+                ...Array(7).fill('bystander'),
+                'assassin'
+            ];
+
+            const shuffledColors = seededShuffle(colorPool, rng);
+
+            return {
+                startingTeam,
+                words: shuffledWords,
+                colors: shuffledColors,
+                revealed: Array(25).fill(false),
+                dealNumber,
+                updatedAt: Date.now()
+            };
+        }
+
+        function getRoomDocRef(roomCode) {
+            if (!db || !currentUser) return null;
+            return doc(db, 'artifacts', appId, 'public', 'data', 'codenames_rooms', roomCode);
+        }
+
+        async function saveGameDataToCloud(roomCode, data) {
+            state.gameData = data;
+            renderCurrentView();
+
+            // Broadcast immediately to any open tabs on the same device
+            if (localChannel) {
+                localChannel.postMessage({
+                    type: 'STATE_UPDATE',
+                    roomCode,
+                    gameData: data
+                });
+            }
+
+            const docRef = getRoomDocRef(roomCode);
+            if (docRef) {
+                try {
+                    await setDoc(docRef, data);
+                    updateSyncBadge('cloud');
+                } catch (err) {
+                    console.warn("Cloud write skipped, using local sync:", err);
+                }
+            }
+        }
+
+        function subscribeToRoom(roomCode) {
+            if (unsubscribeRoom) {
+                unsubscribeRoom();
+                unsubscribeRoom = null;
+            }
+
+            // Ask any open tab on this device for its current state
+            if (localChannel) {
+                localChannel.postMessage({
+                    type: 'REQUEST_STATE',
+                    roomCode
+                });
+            }
+
+            const docRef = getRoomDocRef(roomCode);
+            if (!docRef) return;
+
+            unsubscribeRoom = onSnapshot(
+                docRef,
+                (snapshot) => {
+                    if (snapshot.exists()) {
+                        state.gameData = snapshot.data();
+                        state.dealNumber = state.gameData.dealNumber || 1;
+                        updateSyncBadge('cloud');
+                        renderCurrentView();
+                    }
+                },
+                (error) => {
+                    console.warn("Cloud listener unavailable, staying on code match:", error);
+                }
+            );
+        }
+
+        // ==========================================
+        // 4. USER ACTIONS (LOBBY, BOARD, SPYMASTER)
+        // ==========================================
+        window.createNewMission = async function() {
+            const roomCode = generateRoomCode();
+            state.roomCode = roomCode;
+            state.dealNumber = 1;
+            state.role = 'board';
+
+            const newGame = generateSeededGameData(roomCode, 1);
+
+            await saveGameDataToCloud(roomCode, newGame);
+            subscribeToRoom(roomCode);
+            showView('board');
+            showToast(`Table Board Ready! Room Code: ${roomCode}`, "success");
+        };
+
+        window.joinExistingMission = async function(targetRole) {
+            const input = document.getElementById('join-code-input');
+            const code = input.value.trim().toUpperCase();
+
+            if (code.length !== 4) {
+                showToast("Please enter a valid 4-character Room Code", "error");
+                input.focus();
+                return;
+            }
+
+            state.roomCode = code;
+            state.dealNumber = 1;
+            state.role = targetRole;
+
+            // Always initialize with the deterministic board for this exact code first!
+            // That way, even if completely offline on two separate phones, both devices generate the 100% identical board!
+            state.gameData = generateSeededGameData(code, 1);
+
+            const docRef = getRoomDocRef(code);
+            if (docRef) {
+                try {
+                    const snap = await getDoc(docRef);
+                    if (snap.exists()) {
+                        state.gameData = snap.data();
+                        state.dealNumber = state.gameData.dealNumber || 1;
+                    } else if (targetRole === 'board') {
+                        await setDoc(docRef, state.gameData);
+                    }
+                } catch (err) {
+                    console.warn("Offline mode: using deterministic room code board.", err);
+                }
+            }
+
+            subscribeToRoom(code);
+            showView(targetRole);
+            showToast(`Joined Room ${code} (${targetRole === 'spymaster' ? 'Spymaster Keycard' : 'Main Board'})`, "success");
+        };
+
+        window.toggleCardReveal = async function(index) {
+            if (!state.gameData) return;
+
+            const updatedRevealed = [...state.gameData.revealed];
+            updatedRevealed[index] = !updatedRevealed[index];
+
+            const updatedData = {
+                ...state.gameData,
+                revealed: updatedRevealed,
+                updatedAt: Date.now()
+            };
+
+            // Vibrate subtly on mobile devices for tactile feedback
+            if (navigator.vibrate) {
+                navigator.vibrate(30);
+            }
+
+            await saveGameDataToCloud(state.roomCode, updatedData);
+        };
+
+        window.promptNewDeal = function() {
+            openConfirmModal(
+                "Deal New Board?",
+                "This will generate 25 brand new words and a new secret color grid. (Note: If offline across separate phones, start a New Table Board for a fresh code.)",
+                async () => {
+                    state.dealNumber = (state.dealNumber || 1) + 1;
+                    const freshData = generateSeededGameData(state.roomCode, state.dealNumber);
+                    await saveGameDataToCloud(state.roomCode, freshData);
+                    showToast("New mission cards dealt!", "success");
+                }
+            );
+        };
+
+        window.toggleSpymasterWords = function() {
+            state.showWordsOnKeycard = !state.showWordsOnKeycard;
+            const btn = document.getElementById('toggle-words-btn');
+            if (state.showWordsOnKeycard) {
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash mr-1"></i><span>Hide Words</span>`;
+                btn.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-500/40');
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-font mr-1"></i><span>Show Words</span>`;
+                btn.classList.remove('bg-amber-500/20', 'text-amber-300', 'border-amber-500/40');
+            }
+            renderSpymasterView();
+        };
+
+        window.copyRoomCode = function() {
+            if (!state.roomCode) return;
+            const tempInput = document.createElement('input');
+            tempInput.value = state.roomCode;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`Copied Room Code: ${state.roomCode}`, "success");
+        };
+
+        // ==========================================
+        // 5. UI RENDERING FUNCTIONS
+        // ==========================================
+        window.showView = function(viewName) {
+            state.role = viewName;
+
+            const views = ['lobby', 'board', 'spymaster'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (v === viewName) {
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+
+            const headerControls = document.getElementById('header-room-controls');
+            if (viewName === 'lobby') {
+                headerControls.classList.add('hidden');
+                if (unsubscribeRoom) {
+                    unsubscribeRoom();
+                    unsubscribeRoom = null;
+                }
+            } else {
+                headerControls.classList.remove('hidden');
+                document.getElementById('header-room-code').textContent = state.roomCode || '----';
+                renderCurrentView();
+            }
+        };
+
+        function renderCurrentView() {
+            if (!state.gameData) return;
+            if (state.role === 'board') {
+                renderBoardView();
+            } else if (state.role === 'spymaster') {
+                renderSpymasterView();
+            }
+        }
+
+        function getRemainingCounts() {
+            const { colors, revealed } = state.gameData;
+            let redLeft = 0;
+            let blueLeft = 0;
+            for (let i = 0; i < 25; i++) {
+                if (!revealed[i]) {
+                    if (colors[i] === 'red') redLeft++;
+                    if (colors[i] === 'blue') blueLeft++;
+                }
+            }
+            return { redLeft, blueLeft };
+        }
+
+        function renderBoardView() {
+            const { words, colors, revealed, startingTeam } = state.gameData;
+            const { redLeft, blueLeft } = getRemainingCounts();
+
+            // Update Scoreboard
+            document.getElementById('board-red-count').textContent = redLeft;
+            document.getElementById('board-blue-count').textContent = blueLeft;
+
+            const starterText = document.getElementById('board-starter-text');
+            starterText.textContent = startingTeam.toUpperCase();
+            starterText.className = startingTeam === 'red' ? 'text-red-400 font-bold' : 'text-blue-400 font-bold';
+
+            // Render 25 Word Cards
+            const grid = document.getElementById('word-grid');
+            grid.innerHTML = '';
+
+            words.forEach((word, idx) => {
+                const isRevealed = revealed[idx];
+                const teamColor = colors[idx];
+
+                const cardBtn = document.createElement('button');
+                cardBtn.onclick = () => toggleCardReveal(idx);
+                cardBtn.setAttribute('aria-label', `${word}${isRevealed ? `, revealed as ${teamColor}` : ', unrevealed'}`);
+
+                if (!isRevealed) {
+                    // Unrevealed Dossier Card
+                    cardBtn.className = `dossier-card rounded-xl sm:rounded-2xl p-1 sm:p-3 flex flex-col justify-between items-center relative overflow-hidden cursor-pointer border-b-2 sm:border-b-4 border-[#cfc3ad] group min-h-0`;
+                    cardBtn.innerHTML = `
+                        <div class="card-meta-header w-full flex justify-between items-center opacity-35 text-[8px] sm:text-[10px] font-mono text-gray-700 leading-none">
+                            <span>#${String(idx + 1).padStart(2, '0')}</span>
+                            <i class="fa-solid fa-fingerprint"></i>
+                        </div>
+                        <div class="card-word-box w-full bg-white/85 border border-gray-300/80 rounded-lg py-1 sm:py-3 px-1 shadow-sm flex items-center justify-center my-auto group-hover:bg-white transition-colors">
+                            <span class="card-word-text font-sans font-extrabold text-gray-900 text-[11px] sm:text-base md:text-lg lg:text-xl tracking-tight text-center leading-tight break-words uppercase">
+                                ${word}
+                            </span>
+                        </div>
+                        <div class="card-meta-footer w-8 h-1 rounded-full bg-gray-400/30 hidden sm:block"></div>
+                    `;
+                } else {
+                    // Revealed Agent / Bystander / Assassin Card
+                    let bgClass = '';
+                    let borderClass = '';
+                    let iconHtml = '';
+                    let labelText = '';
+                    let textColor = 'text-white';
+
+                    if (teamColor === 'red') {
+                        bgClass = 'bg-gradient-to-br from-red-600 to-red-800';
+                        borderClass = 'border-red-950';
+                        iconHtml = '<i class="fa-solid fa-user-secret text-xl sm:text-3xl md:text-4xl text-red-100/90"></i>';
+                        labelText = 'RED AGENT';
+                    } else if (teamColor === 'blue') {
+                        bgClass = 'bg-gradient-to-br from-blue-600 to-blue-800';
+                        borderClass = 'border-blue-950';
+                        iconHtml = '<i class="fa-solid fa-user-shield text-xl sm:text-3xl md:text-4xl text-blue-100/90"></i>';
+                        labelText = 'BLUE AGENT';
+                    } else if (teamColor === 'bystander') {
+                        bgClass = 'bg-gradient-to-br from-[#d6c7a9] to-[#b8a582]';
+                        borderClass = 'border-[#8f7d5c]';
+                        iconHtml = '<i class="fa-solid fa-user text-xl sm:text-3xl md:text-4xl text-stone-700/80"></i>';
+                        labelText = 'BYSTANDER';
+                        textColor = 'text-stone-900';
+                    } else if (teamColor === 'assassin') {
+                        bgClass = 'bg-gradient-to-br from-zinc-900 to-black';
+                        borderClass = 'border-red-600/60 ring-2 ring-red-500/40';
+                        iconHtml = '<i class="fa-solid fa-skull-crossbones text-xl sm:text-3xl md:text-4xl text-red-500"></i>';
+                        labelText = 'ASSASSIN';
+                        textColor = 'text-red-400';
+                    }
+
+                    cardBtn.className = `${bgClass} ${borderClass} border-b-2 sm:border-b-4 rounded-xl sm:rounded-2xl p-1 sm:p-3 flex flex-col items-center justify-center relative overflow-hidden cursor-pointer shadow-lg transition-transform active:scale-95 min-h-0`;
+                    cardBtn.innerHTML = `
+                        <div class="animate-stamp flex flex-col items-center justify-center gap-0.5 sm:gap-1.5 text-center">
+                            ${iconHtml}
+                            <span class="font-typewriter text-[8px] sm:text-xs font-bold tracking-widest uppercase ${textColor} opacity-90 leading-none">
+                                ${labelText}
+                            </span>
+                            <span class="font-mono text-[8px] sm:text-xs font-semibold ${textColor} opacity-65 line-through leading-none">
+                                ${word}
+                            </span>
+                        </div>
+                    `;
+                }
+
+                grid.appendChild(cardBtn);
+            });
+        }
+
+        function renderSpymasterView() {
+            const { words, colors, revealed, startingTeam } = state.gameData;
+            const { redLeft, blueLeft } = getRemainingCounts();
+
+            // Update Counts
+            document.getElementById('spy-red-count').textContent = redLeft;
+            document.getElementById('spy-blue-count').textContent = blueLeft;
+
+            // Update Starting Team Indicator
+            const starterPill = document.getElementById('spymaster-starter-pill');
+            const starterText = document.getElementById('spymaster-starter-text');
+            if (startingTeam === 'red') {
+                starterPill.className = "px-3 py-1 rounded-full font-mono text-xs font-bold tracking-wider uppercase flex items-center gap-2 bg-red-500/20 text-red-400 border border-red-500/40";
+                starterText.textContent = "RED STARTS (9)";
+            } else {
+                starterPill.className = "px-3 py-1 rounded-full font-mono text-xs font-bold tracking-wider uppercase flex items-center gap-2 bg-blue-500/20 text-blue-400 border border-blue-500/40";
+                starterText.textContent = "BLUE STARTS (9)";
+            }
+
+            // Render 5x5 Color Keycard Grid
+            const grid = document.getElementById('keycard-grid');
+            grid.innerHTML = '';
+
+            colors.forEach((teamColor, idx) => {
+                const isRevealed = revealed[idx];
+                const word = words[idx];
+
+                let tileStyle = '';
+                let icon = '';
+
+                if (teamColor === 'red') {
+                    tileStyle = 'bg-agentRed border-red-400/50 text-white shadow-[inset_0_2px_4px_rgba(255,255,255,0.25)]';
+                    icon = '<i class="fa-solid fa-user-secret text-sm sm:text-base opacity-80"></i>';
+                } else if (teamColor === 'blue') {
+                    tileStyle = 'bg-agentBlue border-blue-400/50 text-white shadow-[inset_0_2px_4px_rgba(255,255,255,0.25)]';
+                    icon = '<i class="fa-solid fa-user-shield text-sm sm:text-base opacity-80"></i>';
+                } else if (teamColor === 'bystander') {
+                    tileStyle = 'bg-bystander border-amber-200/40 text-stone-800';
+                    icon = '<span class="w-2 h-2 rounded-full bg-stone-600/40"></span>';
+                } else if (teamColor === 'assassin') {
+                    tileStyle = 'bg-zinc-950 border-red-500/70 text-red-500 ring-1 ring-red-500/50';
+                    icon = '<i class="fa-solid fa-skull text-sm sm:text-base"></i>';
+                }
+
+                const tile = document.createElement('div');
+                tile.className = `${tileStyle} border rounded-xl flex flex-col items-center justify-center p-1 relative transition-all ${isRevealed ? 'opacity-30 scale-95' : 'opacity-100'}`;
+
+                if (state.showWordsOnKeycard) {
+                    tile.innerHTML = `
+                        <span class="font-sans font-extrabold text-[8px] sm:text-[10px] leading-tight text-center uppercase break-words px-0.5">
+                            ${word}
+                        </span>
+                        ${isRevealed ? '<i class="fa-solid fa-check absolute top-1 right-1 text-[9px]"></i>' : ''}
+                    `;
+                } else {
+                    tile.innerHTML = `
+                        ${icon}
+                        ${isRevealed ? '<div class="absolute inset-0 flex items-center justify-center bg-black/40 rounded-xl"><i class="fa-solid fa-check text-white text-sm"></i></div>' : ''}
+                    `;
+                }
+
+                grid.appendChild(tile);
+            });
+        }
+
+        // ==========================================
+        // 6. CUSTOM MODAL & TOAST UTILITIES
+        // ==========================================
+        let confirmCallback = null;
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        window.closeConfirmModal = function() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            confirmCallback = null;
+        };
+
+        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+            if (confirmCallback) confirmCallback();
+            closeConfirmModal();
+        });
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const colors = type === 'error'
+                ? 'bg-red-950/95 border-red-500/50 text-red-200'
+                : 'bg-gray-900/95 border-amber-500/40 text-gray-100';
+
+            const icon = type === 'error'
+                ? '<i class="fa-solid fa-circle-exclamation text-red-400"></i>'
+                : '<i class="fa-solid fa-check-circle text-amber-400"></i>';
+
+            toast.className = `${colors} border backdrop-blur-md px-4 py-2.5 rounded-full shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `${icon}<span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Boot Firebase on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
